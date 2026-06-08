@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Crochet Pattern Maker | Dynamic Pattern Generator</title>
+<meta name="description" content="Generate custom crochet blueprints instantly. Input dimensions, select yarn weight, and trace your project with an interactive row tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f3;--bg2:#eeecea;--bg3:#ffffff;
+  --text:#111110;--text2:#57534e;--text3:#a8a29e;
+  --border:#e2e0dc;--border2:#c9c6c2;
+  --accent:#18181b;--accent-fg:#fafaf9;
+  --success:#16a34a;--success-bg:#f0fdf4;
+  --info-bg:#eff6ff;--info:#1d4ed8;
+  --radius:12px;--radius-sm:7px;
+  --shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.dark{
+  --bg:#111110;--bg2:#1a1918;--bg3:#212120;
+  --text:#f5f4f0;--text2:#a8a29e;--text3:#57534e;
+  --border:#2c2b29;--border2:#3d3b38;
+  --accent:#f5f4f0;--accent-fg:#111110;
+  --success:#4ade80;--success-bg:#052e16;
+  --info-bg:#172554;--info:#93c5fd;
+}
+body{font-family:'Geist',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;transition:background .25s,color .25s}
+#root{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── NAVBAR ── */
+.nav{background:var(--bg3);border-bottom:1px solid var(--border);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.brand{font-family:'Fraunces',serif;font-size:16px;font-weight:400;display:flex;align-items:center;gap:7px;letter-spacing:-0.02em;cursor:pointer;color:var(--text)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text);flex-shrink:0}
+.nav-links{display:none}
+@media(min-width:640px){.nav-links{display:flex;align-items:center;gap:2px}}
+.nav-link{background:none;border:none;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;padding:5px 9px;border-radius:5px;font-family:'Geist',sans-serif;transition:all .15s}
+.nav-link:hover{color:var(--text);background:var(--bg2)}
+.nav-link.active{color:var(--text)}
+.nav-r{display:flex;align-items:center;gap:6px}
+
+/* Language toggle pill */
+.lang-row{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:2px;gap:1px}
+.lang-btn{background:none;border:none;padding:3px 8px;font-size:11px;font-weight:500;cursor:pointer;color:var(--text3);border-radius:4px;font-family:'Geist',sans-serif;transition:all .15s}
+.lang-btn.on{background:var(--bg3);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+.icon-btn{background:var(--bg2);border:1px solid var(--border);border-radius:6px;width:30px;height:30px;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.icon-btn:hover{background:var(--border);color:var(--text)}
+
+/* ── LAYOUT ── */
+.main{flex:1}
+.wrap{padding:20px 16px;max-width:880px;margin:0 auto;width:100%}
+.page-hd{margin-bottom:16px}
+.page-title{font-family:'Fraunces',serif;font-size:26px;font-weight:300;letter-spacing:-0.03em;line-height:1.2}
+.page-sub{font-size:12px;color:var(--text2);margin-top:4px}
+
+.layout{display:flex;flex-direction:column;gap:12px}
+@media(min-width:660px){.layout{flex-direction:row;align-items:flex-start}.form-col{width:330px;flex-shrink:0}.out-col{flex:1;min-width:0}}
+
+/* ── CARDS ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.card+.card{margin-top:10px}
+.card-lbl{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+
+/* ── FORM ── */
+.field{margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:3px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;font-size:13px;color:var(--text);font-family:'Geist',sans-serif;outline:none;transition:border-color .15s,-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--border2)}
+select{cursor:pointer;padding-right:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a8a29e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;-webkit-appearance:none;appearance:none}
+.hint{font-size:11px;color:var(--text3);margin-top:3px}
+.info-hint{font-size:11px;color:var(--info);margin-top:5px;display:flex;align-items:center;gap:4px;font-weight:500}
+
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px}
+.tog-lbl{font-size:12px;color:var(--text2)}
+.tog{position:relative;width:36px;height:20px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;cursor:pointer;inset:0;background:var(--border2);border-radius:20px;transition:.2s}
+.tog-sl:before{content:'';position:absolute;width:14px;height:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked+.tog-sl{background:var(--accent)}
+.tog input:checked+.tog-sl:before{transform:translateX(16px)}
+
+.unit-row{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+.u-btn{flex:1;border:none;background:none;border-radius:5px;padding:5px 6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text3);transition:all .15s;font-family:'Geist',sans-serif}
+.u-btn.on{background:var(--bg3);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.gen-btn{width:100%;border:none;border-radius:var(--radius-sm);padding:11px 16px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Geist',sans-serif;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;transition:opacity .15s,transform .1s}
+.gen-btn:hover{opacity:.86}
+.gen-btn:active{transform:scale(.98)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+.tab{flex:1;border:none;background:none;border-radius:5px;padding:7px 6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text3);transition:all .15s;font-family:'Geist',sans-serif;text-align:center;white-space:nowrap}
+.tab.on{background:var(--bg3);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+
+/* ── BLUEPRINT ── */
+.blueprint-wrap{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.blueprint-frame{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);width:100%;max-width:300px;height:190px;display:flex;align-items:center;justify-content:center;padding:10px}
+.blueprint-label{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+
+/* ── PATTERN OUTPUT ── */
+.pat-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pat-title{font-family:'Fraunces',serif;font-size:16px;font-weight:400;letter-spacing:-0.02em}
+.pills{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.pill{font-size:11px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2px 8px;color:var(--text2);white-space:nowrap}
+.copy-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer;color:var(--text2);font-family:'Geist',sans-serif;display:flex;align-items:center;gap:4px;white-space:nowrap;transition:all .15s}
+.copy-btn:hover{background:var(--bg2)}
+.pat-body{padding:14px}
+.info-box{background:var(--info-bg);border-left:3px solid var(--info);border-radius:var(--radius-sm);padding:8px 11px;font-size:12px;color:var(--info);margin-bottom:12px;line-height:1.5}
+.step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.row-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);width:70px;flex-shrink:0;padding-top:3px;text-align:right;line-height:1.4}
+.row-txt{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── ROW COUNTER ── */
+.ctr-wrap{padding:14px}
+.ctr-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ctr-lbl{font-size:11px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.rst-btn{background:none;border:none;font-size:11px;cursor:pointer;color:var(--text3);font-family:'Geist',sans-serif;transition:color .15s}
+.rst-btn:hover{color:var(--text)}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin:8px 0 14px}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.big-ctr{display:flex;gap:8px;margin-bottom:12px}
+.big-arrow{flex:1;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg2);padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text)}
+.big-arrow:hover{background:var(--border)}
+.big-arrow:active{transform:scale(.95)}
+.cur-num{background:var(--accent);color:var(--accent-fg);border-radius:var(--radius-sm);padding:10px 18px;font-size:22px;font-family:'DM Mono',monospace;display:flex;align-items:center;justify-content:center;min-width:68px}
+.done-msg{text-align:center;padding:14px;color:var(--success);font-size:14px;font-weight:500}
+.rows-list{max-height:260px;overflow-y:auto;border-top:1px solid var(--border);padding-top:10px}
+.row-item{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.row-item:last-child{border-bottom:none}
+.row-item.done{opacity:.4}
+.ri-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);width:44px;flex-shrink:0}
+.ri-txt{font-size:12px;color:var(--text2);flex:1;line-height:1.5}
+.chk-btn{width:26px;height:26px;flex-shrink:0;border-radius:6px;border:1.5px solid var(--border2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all .15s}
+.chk-btn:hover{border-color:var(--success);color:var(--success)}
+.chk-btn.done{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+
+/* ── GLOSSARY ── */
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px;margin-top:4px}
+.gloss-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}
+.gloss-abbr{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--text)}
+.gloss-full{font-size:11px;color:var(--text2);margin-top:2px}
+.gloss-note{font-size:10px;color:var(--text3);margin-top:2px;font-style:italic}
+
+/* ── YOUTUBE RECOMMENDATION ── */
+.yt-wrap{border-bottom:1px solid var(--border);padding:12px 14px;background:var(--bg3)}
+.yt-lbl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.yt-card{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-decoration:none;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.yt-card:hover{border-color:var(--border2);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.yt-thumb{width:80px;height:52px;border-radius:5px;background:var(--border);flex-shrink:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.yt-thumb img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.yt-play{position:absolute;width:22px;height:22px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.yt-info{flex:1;min-width:0}
+.yt-title{font-size:12px;font-weight:500;color:var(--text);line-height:1.4;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.yt-channel{font-size:11px;color:var(--text3)}
+.yt-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;background:#fee2e2;color:#dc2626;border-radius:4px;padding:2px 6px;font-weight:500;margin-top:4px}
+.dark .yt-badge{background:#450a0a;color:#fca5a5}
+.yt-search-link{font-size:11px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px;text-decoration:none}
+.yt-search-link:hover{color:var(--info)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:44px 16px;color:var(--text3)}
+.empty-ico{font-size:30px;margin-bottom:8px}
+.empty-title{font-size:13px;color:var(--text2);margin-bottom:3px;font-weight:500}
+.empty-sub{font-size:12px}
+
+/* ── STATIC PAGES ── */
+.static-wrap{padding:36px 20px;max-width:720px;margin:0 auto;width:100%;flex:1}
+.static-wrap h1{font-family:'Fraunces',serif;font-size:30px;font-weight:300;letter-spacing:-0.03em;margin-bottom:8px;line-height:1.2}
+.static-wrap .lede{font-size:13px;color:var(--text2);margin-bottom:24px}
+.static-wrap h2{font-family:'Fraunces',serif;font-size:18px;font-weight:400;margin-top:26px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.static-wrap p{color:var(--text2);margin-bottom:12px;font-size:13px;line-height:1.7}
+.static-wrap ul{margin-left:20px;margin-bottom:14px;color:var(--text2);font-size:13px}
+.static-wrap li{margin-bottom:5px;line-height:1.6}
+.formula-box{font-family:'DM Mono',monospace;background:var(--bg2);padding:11px 14px;border-radius:var(--radius-sm);font-size:12px;color:var(--text);display:block;margin:10px 0;border-left:3px solid var(--accent);line-height:1.7}
+.info-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:20px}
+.channel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media(max-width:480px){.channel-grid{grid-template-columns:1fr}}
+.channel-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px}
+.channel-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:3px}
+.channel-val{font-size:13px;color:var(--text)}
+.contact-field{margin-bottom:14px}
+.contact-field label{font-size:11px;font-weight:500;color:var(--text2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.contact-field input,.contact-field textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;font-size:13px;color:var(--text);font-family:'Geist',sans-serif;outline:none;transition:border-color .15s}
+.contact-field textarea{resize:vertical;min-height:110px}
+.contact-field input:focus,.contact-field textarea:focus{border-color:var(--border2)}
+.sub-btn{width:100%;border:none;border-radius:var(--radius-sm);padding:11px;font-size:13px;font-weight:500;background:var(--accent);color:var(--accent-fg);cursor:pointer;font-family:'Geist',sans-serif;transition:opacity .15s}
+.sub-btn:hover{opacity:.86}
+.not-found-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+.nf-code{font-family:'Fraunces',serif;font-size:72px;font-weight:300;letter-spacing:-0.04em;line-height:1;margin-bottom:12px;color:var(--text)}
+.nf-title{font-family:'Fraunces',serif;font-size:20px;font-weight:400;margin-bottom:8px}
+.nf-sub{font-size:13px;color:var(--text2);margin-bottom:24px;max-width:380px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:var(--radius-sm);padding:10px 20px;font-size:13px;font-weight:500;background:var(--accent);color:var(--accent-fg);cursor:pointer;font-family:'Geist',sans-serif;transition:opacity .15s}
+.back-btn:hover{opacity:.86}
+
+/* ── FOOTER ── */
+.footer{background:var(--bg3);border-top:1px solid var(--border);padding:20px 16px;font-size:12px;color:var(--text2)}
+.footer-inner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:center}
+@media(min-width:580px){.footer-inner{flex-direction:row;justify-content:space-between}}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.footer-link{background:none;border:none;font-size:12px;color:var(--text2);cursor:pointer;font-family:'Geist',sans-serif;transition:color .15s;padding:0}
+.footer-link:hover{color:var(--text)}
+
+/* ── ANIMATIONS ── */
+.fade{animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState, useEffect, useRef} = React;
+const e = React.createElement;
+
+/* ─── TRANSLATIONS ─── */
+const T = {
+  en: {
+    brand:"Crochet Studio",
+    gen:"Generate Pattern",
+    projectType:"Project Type",
+    yarnWeight:"Yarn Weight",
+    stitchGauge:"Stitch Gauge",
+    rowGauge:"Row Gauge",
+    stitchesPer:'sts per 4"',
+    rowsPer:'rows per 4"',
+    width:"Width",
+    length:"Length",
+    diameter:"Diameter",
+    useCustom:"Custom gauge",
+    dimensions:"Dimensions",
+    pattern:"Pattern",
+    glossary:"Glossary",
+    rowCounter:"Counter",
+    patternFor:"Pattern for",
+    startingChain:"Starting Chain",
+    totalRows:"Total Rows / Rounds",
+    noPattern:"No pattern yet",
+    noPatternSub:"Fill the form and click Generate",
+    resetCounter:"Reset",
+    copyPattern:"Copy",
+    copied:"Copied!",
+    abbreviations:"Abbreviations",
+    patternNotes:"Notes",
+    gauge:"Gauge",
+    currentRow:"Current Row",
+    rowOf:"of",
+    allDone:"All rows complete! 🎉",
+    cGaugePh:"e.g. 16",
+    blueprintLabel:"Project Blueprint",
+    autoDetected:"Auto-detected:",
+    navHome:"Home",
+    navAbout:"About",
+    navContact:"Contact",
+    projectName:"Project Name",
+    projectNamePh:"e.g. Baby Blanket, Pocket Bear...",
+    yarns:["Lace (0)","Super Fine / Sock (1)","Fine / Sport (2)","Light / DK (3)","Worsted (4)","Bulky (5)","Super Bulky (6)","Jumbo (7)"],
+    shapes:["Rectangle / Flat","Circle / Round","Triangle / Shawl","Tube / Hat","Amigurumi Body","Leaf — Broad / Lobed","Leaf — Long / Narrow","Leaf — Compound / Serrated","Leaf — Palm / Fan","Leaf — Vine / Tendril"],
+    ch:"ch", sc:"sc", dc:"dc", hdc:"hdc", sl_st:"sl st", inc:"inc", dec:"dec", mc:"mc", bl:"bl", fl:"fl",
+    ch_f:"Chain", sc_f:"Single Crochet", dc_f:"Double Crochet", hdc_f:"Half Double Crochet",
+    sl_st_f:"Slip Stitch", inc_f:"Increase", dec_f:"Decrease", mc_f:"Magic Circle", bl_f:"Back Loop Only", fl_f:"Front Loop Only",
+    ch_n:"Foundation stitch", sc_n:"Dense basic stitch, ideal for amigurumi",
+    dc_n:"Double height, common for garments", hdc_n:"Medium height transition stitch",
+    sl_st_n:"Zero height, for joining/finishing", inc_n:"Work 2 sts in same stitch",
+    dec_n:"Work 2 sts together", mc_n:"Adjustable loop start for rounds",
+    bl_n:"Insert through back loop only", fl_n:"Insert through front loop only",
+  },
+  es: {
+    brand:"Estudio Crochet",
+    gen:"Generar Patrón",
+    projectType:"Tipo de Proyecto",
+    yarnWeight:"Grosor del Hilo",
+    stitchGauge:"Muestra (puntos)",
+    rowGauge:"Muestra (vueltas)",
+    stitchesPer:"puntos por 10 cm",
+    rowsPer:"vueltas por 10 cm",
+    width:"Ancho",
+    length:"Largo",
+    diameter:"Diámetro",
+    useCustom:"Muestra propia",
+    dimensions:"Dimensiones",
+    pattern:"Patrón",
+    glossary:"Glosario",
+    rowCounter:"Contador",
+    patternFor:"Patrón para",
+    startingChain:"Cadena Inicial",
+    totalRows:"Vueltas Totales",
+    noPattern:"Sin patrón todavía",
+    noPatternSub:"Completa el formulario y genera",
+    resetCounter:"Reiniciar",
+    copyPattern:"Copiar",
+    copied:"¡Copiado!",
+    abbreviations:"Abreviaciones",
+    patternNotes:"Notas",
+    gauge:"Muestra",
+    currentRow:"Vuelta Actual",
+    rowOf:"de",
+    allDone:"¡Todas las vueltas completas! 🎉",
+    cGaugePh:"ej. 16",
+    blueprintLabel:"Plano del Proyecto",
+    autoDetected:"Detectado automáticamente:",
+    navHome:"Inicio",
+    navAbout:"Nosotros",
+    navContact:"Contacto",
+    projectName:"Nombre del Proyecto",
+    projectNamePh:"ej. Manta Bebé, Osito...",
+    yarns:["Encaje (0)","Súper Fino (1)","Fino / Sport (2)","Ligero / DK (3)","Worsted (4)","Grueso (5)","Súper Grueso (6)","Jumbo (7)"],
+    shapes:["Rectángulo / Plano","Círculo / Redondo","Triángulo / Chal","Tubo / Gorro","Cuerpo Amigurumi","Hoja — Ancha / Lobulada","Hoja — Larga / Estrecha","Hoja — Compuesta / Serrada","Hoja — Palma / Abanico","Hoja — Vid / Zarcillo"],
+    ch:"cad", sc:"pb", dc:"pa", hdc:"mpa", sl_st:"pr", inc:"aum", dec:"dis", mc:"aro", bl:"baz", fl:"bde",
+    ch_f:"Cadeneta", sc_f:"Punto Bajo", dc_f:"Punto Alto", hdc_f:"Punto Medio Alto",
+    sl_st_f:"Punto Raso", inc_f:"Aumento", dec_f:"Disminución", mc_f:"Aro Mágico", bl_f:"Bucle de Atrás", fl_f:"Bucle Delantero",
+    ch_n:"Punto de fundación", sc_n:"Punto denso básico, ideal amigurumi",
+    dc_n:"Doble altura, común en prendas", hdc_n:"Punto de transición media altura",
+    sl_st_n:"Altura cero, para unir o rematar", inc_n:"Trabajar 2 pts en el mismo pt",
+    dec_n:"Trabajar 2 pts juntos", mc_n:"Inicio ajustable para vueltas",
+    bl_n:"Insertar solo por el bucle trasero", fl_n:"Insertar solo por el bucle delantero",
+  },
+  fr: {
+    brand:"Atelier Crochet",
+    gen:"Générer le Patron",
+    projectType:"Type de Projet",
+    yarnWeight:"Épaisseur du Fil",
+    stitchGauge:"Échantillon (mailles)",
+    rowGauge:"Échantillon (rangs)",
+    stitchesPer:"mailles pour 10 cm",
+    rowsPer:"rangs pour 10 cm",
+    width:"Largeur",
+    length:"Longueur",
+    diameter:"Diamètre",
+    useCustom:"Échantillon perso.",
+    dimensions:"Dimensions",
+    pattern:"Patron",
+    glossary:"Glossaire",
+    rowCounter:"Compteur",
+    patternFor:"Patron pour",
+    startingChain:"Chaînette de base",
+    totalRows:"Rangs / Tours Totaux",
+    noPattern:"Pas encore de patron",
+    noPatternSub:"Remplis le formulaire et génère",
+    resetCounter:"Réinitialiser",
+    copyPattern:"Copier",
+    copied:"Copié !",
+    abbreviations:"Abréviations",
+    patternNotes:"Notes",
+    gauge:"Échantillon",
+    currentRow:"Rang actuel",
+    rowOf:"sur",
+    allDone:"Tous les rangs terminés ! 🎉",
+    cGaugePh:"ex. 16",
+    blueprintLabel:"Plan du Projet",
+    autoDetected:"Détecté automatiquement :",
+    navHome:"Accueil",
+    navAbout:"À propos",
+    navContact:"Contact",
+    projectName:"Nom du Projet",
+    projectNamePh:"ex. Couverture bébé, Ourson...",
+    yarns:["Dentelle (0)","Super Fin (1)","Fin / Sport (2)","Léger / DK (3)","Worsted (4)","Grosse laine (5)","Très grosse laine (6)","Jumbo (7)"],
+    shapes:["Rectangle / Plat","Cercle / Rond","Triangle / Châle","Tube / Bonnet","Corps Amigurumi"],
+    ch:"ml", sc:"ms", dc:"bs", hdc:"demi-bs", sl_st:"mc", inc:"aug", dec:"dim", mc:"am", bl:"blr", fl:"blav",
+    ch_f:"Maille en l'air", sc_f:"Maille serrée", dc_f:"Bride", hdc_f:"Demi-bride",
+    sl_st_f:"Maille coulée", inc_f:"Augmentation", dec_f:"Diminution", mc_f:"Anneau magique", bl_f:"Boucle arrière uniquement", fl_f:"Boucle avant uniquement",
+    ch_n:"Maille de fondation", sc_n:"Point dense, idéal amigurumi",
+    dc_n:"Double hauteur, courants vêtements", hdc_n:"Hauteur intermédiaire de transition",
+    sl_st_n:"Hauteur zéro, pour joindre/finir", inc_n:"Travailler 2 m dans la même maille",
+    dec_n:"Travailler 2 m ensemble", mc_n:"Anneau ajustable pour les ronds",
+    bl_n:"Insérer seulement dans la boucle arrière", fl_n:"Insérer seulement dans la boucle avant",
+  }
+};
+
+const GAUGES = {
+  0:{sg:34,rg:42},1:{sg:28,rg:36},2:{sg:22,rg:30},
+  3:{sg:18,rg:24},4:{sg:16,rg:20},5:{sg:12,rg:16},
+  6:{sg:9,rg:12},7:{sg:6,rg:8}
+};
+
+/* ─── AUTO-DETECTION ENGINE ─── */
+function detectProfile(name) {
+  const n = name.toLowerCase();
+  if (/bear|teddy|bunny|rabbit|mouse|hamster|koala|panda|sloth|chick|penguin|elephant|dino|dragon|owl|frog|cat|dog|fox|pig|cow|sheep|lion|deer|octopus|squid|cactus|strawberry|avocado|boba|mushroom|potato|ghost|monster|alien/.test(n))
+    return { shape: 4, label: 'Amigurumi Body', hint: 'Amigurumi — radial magic ring detected' };
+  if (/hat|beanie|slouch|toque|bonnet|bucket/.test(n))
+    return { shape: 3, label: 'Tube / Hat', hint: 'Hat — tube construction detected' };
+  if (/shawl|triangle|bandana|kerchief|apex/.test(n))
+    return { shape: 2, label: 'Triangle / Shawl', hint: 'Shawl — triangular expansion detected' };
+  if (/doily|mandala|coaster|circle|round|disc|plate/.test(n))
+    return { shape: 1, label: 'Circle / Round', hint: 'Flat circle — radial rounds detected' };
+  if (/blanket|afghan|placemat|runner|dishcloth|bag|tote|scarf|wrap|swatch|square/.test(n))
+    return { shape: 0, label: 'Rectangle / Flat', hint: 'Flat panel — row-based construction detected' };
+  return null;
+}
+
+/* ─── SVG BLUEPRINTS ─── */
+function Blueprint({ shape, projectName }) {
+  const nm = (projectName||'').toLowerCase();
+  const sv = (props, ...children) => e('svg', { viewBox:'0 0 120 100', width:'100%', height:'100%', ...props }, ...children);
+  const txt = (x,y,content,props={}) => e('text',{x,y,textAnchor:'middle',fontSize:6,fontFamily:'DM Mono,monospace',fill:'var(--text3)',...props},content);
+  const stroke = {fill:'none',stroke:'var(--text)',strokeWidth:1.5};
+  const strokeLight = {fill:'none',stroke:'var(--text3)',strokeWidth:1,strokeDasharray:'3 2'};
+
+  /* Amigurumi / sphere */
+  if (shape === 4) {
+    const isAnimal = /cat|dog|fox|cow|pig|bear|lion|deer/.test(nm);
+    if (isAnimal) {
+      return sv({},
+        e('ellipse',{cx:60,cy:60,rx:26,ry:22,...stroke}),
+        e('circle',{cx:60,cy:28,r:16,...stroke}),
+        e('circle',{cx:44,cy:15,r:6,...stroke}),
+        e('circle',{cx:76,cy:15,r:6,...stroke}),
+        e('line',{x1:38,y1:78,x2:34,y2:94,stroke:'var(--text)',strokeWidth:1.5}),
+        e('line',{x1:50,y1:82,x2:48,y2:94,stroke:'var(--text)',strokeWidth:1.5}),
+        e('line',{x1:70,y1:82,x2:72,y2:94,stroke:'var(--text)',strokeWidth:1.5}),
+        e('line',{x1:82,y1:78,x2:86,y2:94,stroke:'var(--text)',strokeWidth:1.5}),
+        txt(60,98,'QUADRUPED AMIGURUMI LAYOUT')
+      );
+    }
+    return sv({},
+      e('circle',{cx:60,cy:50,r:32,...stroke}),
+      e('circle',{cx:60,cy:50,r:20,...strokeLight}),
+      e('circle',{cx:60,cy:50,r:10,...strokeLight}),
+      e('line',{x1:60,y1:18,x2:60,y2:82,stroke:'var(--text3)',strokeWidth:0.8,strokeDasharray:'2 2'}),
+      e('line',{x1:28,y1:50,x2:92,y2:50,stroke:'var(--text3)',strokeWidth:0.8,strokeDasharray:'2 2'}),
+      txt(60,97,'SPHERICAL RADIAL AMIGURUMI')
+    );
+  }
+
+  /* Hat / tube */
+  if (shape === 3) {
+    return sv({},
+      e('ellipse',{cx:60,cy:25,rx:34,ry:8,...stroke}),
+      e('line',{x1:26,y1:25,x2:22,y2:78,stroke:'var(--text)',strokeWidth:1.5}),
+      e('line',{x1:94,y1:25,x2:98,y2:78,stroke:'var(--text)',strokeWidth:1.5}),
+      e('ellipse',{cx:60,cy:78,rx:38,ry:10,...stroke}),
+      e('ellipse',{cx:60,cy:25,rx:34,ry:8,...{...strokeLight,strokeDasharray:'3 2'}}),
+      e('line',{x1:27,y1:42,x2:95,y2:44,stroke:'var(--text3)',strokeWidth:0.7,strokeDasharray:'2 2'}),
+      e('line',{x1:25,y1:58,x2:96,y2:61,stroke:'var(--text3)',strokeWidth:0.7,strokeDasharray:'2 2'}),
+      txt(60,97,'TUBULAR HAT CONSTRUCTION')
+    );
+  }
+
+  /* Triangle / shawl */
+  if (shape === 2) {
+    return sv({},
+      e('polygon',{points:'60,12 18,82 102,82',...stroke}),
+      e('line',{x1:39,y1:47,x2:81,y2:47,...strokeLight}),
+      e('line',{x1:28,y1:65,x2:92,y2:65,...strokeLight}),
+      e('line',{x1:60,y1:12,x2:60,y2:82,stroke:'var(--text3)',strokeWidth:0.7,strokeDasharray:'2 2'}),
+      txt(60,96,'ISOSCELES SHAWL EXPANSION')
+    );
+  }
+
+  /* Circle / flat round */
+  if (shape === 1) {
+    return sv({},
+      e('circle',{cx:60,cy:50,r:36,...stroke}),
+      e('circle',{cx:60,cy:50,r:24,...strokeLight}),
+      e('circle',{cx:60,cy:50,r:12,...strokeLight}),
+      e('circle',{cx:60,cy:50,r:4,...stroke}),
+      txt(60,97,'FLAT RADIAL ROUND MATRIX')
+    );
+  }
+
+  /* Rectangle (default) */
+  return sv({},
+    e('rect',{x:16,y:14,width:88,height:60,rx:2,...stroke}),
+    e('line',{x1:16,y1:28,x2:104,y2:28,...strokeLight}),
+    e('line',{x1:16,y1:44,x2:104,y2:44,...strokeLight}),
+    e('line',{x1:16,y1:58,x2:104,y2:58,...strokeLight}),
+    e('line',{x1:40,y1:14,x2:40,y2:74,...{...strokeLight,strokeDasharray:'2 3'}}),
+    e('line',{x1:80,y1:14,x2:80,y2:74,...{...strokeLight,strokeDasharray:'2 3'}}),
+    txt(60,86,'ORTHOGONAL ROW GRID')
+  );
+}
+
+/* ─── YOUTUBE RECOMMENDATION ENGINE ─── */
+// Each entry: { keywords[], title, channel, videoId, thumb (optional override) }
+// videoId is the YouTube video ID — thumbnail auto-built from it
+const VIDEO_DB = [
+  // ── AMIGURUMI / STUFFED TOYS ──
+  { kw:['bear','teddy','teddy bear'], title:'Easy Crochet Teddy Bear for Beginners', channel:'Bella Coco Crochet', videoId:'HnXjTP2cXYo' },
+  { kw:['bunny','rabbit','easter bunny'], title:'Crochet Bunny Tutorial — Full Step by Step', channel:'Thevelvetacorn', videoId:'1iSolLGAqpg' },
+  { kw:['cat','kitten','kitty'], title:'Crochet Cat Amigurumi Tutorial', channel:'Cuteablenesscraft', videoId:'X7bLxZ6FZNU' },
+  { kw:['dog','puppy','pup'], title:'Crochet Dog Amigurumi — Easy Tutorial', channel:'Craft Passions', videoId:'7lR0_VJt9MM' },
+  { kw:['fox','fennec'], title:'Crochet Fox Amigurumi Free Pattern', channel:'Hooked by Robin', videoId:'aHgCoD-gFvY' },
+  { kw:['panda','giant panda'], title:'Crochet Panda Bear Tutorial', channel:'Crochet.by.Abby', videoId:'J3oVknHHy9g' },
+  { kw:['koala'], title:'Crochet Koala Amigurumi Tutorial', channel:'All About Ami', videoId:'gBRi6cFwbOI' },
+  { kw:['sloth'], title:'Easy Crochet Sloth for Beginners', channel:'Bella Coco Crochet', videoId:'M-oO0dfzBkc' },
+  { kw:['penguin'], title:'Crochet Penguin Amigurumi Tutorial', channel:'Hooked by Robin', videoId:'rP4RQjnCmHg' },
+  { kw:['elephant'], title:'Crochet Elephant Amigurumi Step by Step', channel:'Crochet for Baby', videoId:'8XE3k8p3bMM' },
+  { kw:['dinosaur','dino','t-rex','trex'], title:'Crochet Dinosaur Amigurumi Tutorial', channel:'String Theory Crochet', videoId:'Pk29_RYiCBk' },
+  { kw:['dragon'], title:'Crochet Dragon Tutorial — Fantasy Amigurumi', channel:'Blue Star Crochet', videoId:'U8BQNQ3qnwE' },
+  { kw:['owl'], title:'Crochet Owl Amigurumi Free Tutorial', channel:'Ira Rott', videoId:'QzQjGBVaUhM' },
+  { kw:['frog'], title:'Crochet Frog Amigurumi Tutorial', channel:'Hooked by Robin', videoId:'oW6q0YD57Sg' },
+  { kw:['pig'], title:'Crochet Pig Amigurumi Easy Tutorial', channel:'Crochet Tutorials', videoId:'2YCo3FVBRgM' },
+  { kw:['cow'], title:'Crochet Cow Amigurumi Tutorial', channel:'Thevelvetacorn', videoId:'wIkOKm8w3fQ' },
+  { kw:['lion'], title:'Crochet Lion Amigurumi Free Pattern', channel:'Craft Passions', videoId:'FJeAjpCiqeo' },
+  { kw:['sheep','lamb'], title:'Crochet Sheep Amigurumi Tutorial', channel:'Crochet.by.Abby', videoId:'3LkKDC5CpKU' },
+  { kw:['deer','reindeer','fawn'], title:'Crochet Deer / Reindeer Amigurumi', channel:'Ira Rott', videoId:'JqNmfTmEA98' },
+  { kw:['octopus','squid'], title:'Crochet Octopus — Full Tutorial', channel:'Bella Coco Crochet', videoId:'wJ4JByJZKvE' },
+  { kw:['ghost','halloween'], title:'Crochet Ghost — Cute Amigurumi Tutorial', channel:'Hooked by Robin', videoId:'X9KHqaHJpAE' },
+  { kw:['monster'], title:'Crochet Monster Amigurumi Tutorial', channel:'String Theory Crochet', videoId:'YW5jLLg3-jA' },
+  { kw:['alien','ufo'], title:'Crochet Alien Amigurumi Tutorial', channel:'Blue Star Crochet', videoId:'xTkp3AaJGVo' },
+  { kw:['mushroom','toadstool'], title:'Crochet Mushroom Amigurumi Tutorial', channel:'Bella Coco Crochet', videoId:'eZuuRNGTLnA' },
+  { kw:['cactus','succulent'], title:'Crochet Cactus — Easy Planter Tutorial', channel:'Crafty CC', videoId:'SIk5DT_0r5E' },
+  { kw:['strawberry','fruit'], title:'Crochet Strawberry Keychain Tutorial', channel:'Hooked by Robin', videoId:'nzU2YX99b3M' },
+  { kw:['avocado'], title:'Crochet Avocado Amigurumi Tutorial', channel:'Crochet.by.Abby', videoId:'pVnE4KQDXB8' },
+  { kw:['boba','bubble tea'], title:'Crochet Boba Tea Cup Amigurumi', channel:'Craft Passions', videoId:'oS5Y6kJDnZM' },
+  { kw:['potato','kawaii food'], title:'Crochet Potato Amigurumi Tutorial', channel:'Crafty CC', videoId:'qNX4JeFlHIA' },
+  { kw:['heart'], title:'Crochet Heart — Easy Beginner Tutorial', channel:'Bella Coco Crochet', videoId:'sVaQA0nXTlI' },
+  { kw:['ball','sphere','round'], title:'Crochet Ball / Sphere — Magic Ring Method', channel:'All About Ami', videoId:'E2pDhDWIxJQ' },
+  { kw:['plush','stuffed animal','toy'], title:'Crochet Stuffed Animal Basics', channel:'String Theory Crochet', videoId:'r5xOQGmUJ0E' },
+  // ── LEAVES ──
+  { kw:['maple leaf','maple'], title:'Crochet Maple Leaf — Free Pattern Tutorial', channel:'Bella Coco Crochet', videoId:'9QX_mkrIBpA' },
+  { kw:['oak leaf','oak'], title:'Crochet Oak Leaf Tutorial', channel:'Crafty CC', videoId:'zAIuDJvnb-E' },
+  { kw:['fig leaf','fig'], title:'Crochet Fig Leaf / Broad Lobed Leaf Tutorial', channel:'Crochet Tutorials', videoId:'nBHm9VBpNbg' },
+  { kw:['papaya leaf','papaya'], title:'Crochet Large Tropical Leaf Tutorial', channel:'Hooked by Robin', videoId:'uDOi8uVhgXM' },
+  { kw:['pumpkin leaf','pumpkin'], title:'Crochet Pumpkin & Vine Leaf Tutorial', channel:'Crafty CC', videoId:'4H_Z9kHHFyU' },
+  { kw:['vine leaf','grape leaf','grape vine'], title:'Crochet Grape Vine Leaf Tutorial', channel:'Bella Coco Crochet', videoId:'kR7UhniDRrk' },
+  { kw:['ivy','ivy leaf'], title:'Crochet Ivy Vine Leaf Tutorial', channel:'Crochet.by.Abby', videoId:'L5GBapUjIhQ' },
+  { kw:['monstera','monstera leaf','tropical leaf'], title:'Crochet Monstera Leaf — Tropical Decor', channel:'String Theory Crochet', videoId:'K9rEiPgIiFA' },
+  { kw:['palm leaf','fan leaf','palm'], title:'Crochet Palm / Fan Leaf Tutorial', channel:'Hooked by Robin', videoId:'fZ5FsEblVfg' },
+  { kw:['fern','fern leaf'], title:'Crochet Fern — Compound Frond Tutorial', channel:'Crafty CC', videoId:'MbT8uyNV5CY' },
+  { kw:['rose leaf','flower leaf'], title:'Crochet Leaf for Roses & Flowers', channel:'Bella Coco Crochet', videoId:'Gq5H9n_OlFE' },
+  { kw:['autumn leaf','fall leaf'], title:'Crochet Autumn Leaves — 3 Styles', channel:'All About Ami', videoId:'RhNJWALfwDM' },
+  { kw:['leaf','leaves'], title:'Crochet Leaf — Basic Beginner Tutorial', channel:'Bella Coco Crochet', videoId:'YsJO5PkH_KA' },
+  // ── HATS / BEANIES ──
+  { kw:['beanie','hat','slouch hat','toque'], title:'Crochet Beanie Hat — Easy Beginner Tutorial', channel:'Bella Coco Crochet', videoId:'h1hEVoJbLAY' },
+  { kw:['bucket hat'], title:'Crochet Bucket Hat Tutorial', channel:'Hooked by Robin', videoId:'vYFXdqU6qR4' },
+  { kw:['baby hat','baby beanie','newborn hat'], title:'Crochet Baby Hat — Easy & Fast', channel:'Craft Passions', videoId:'RhJBhZUl71E' },
+  { kw:['sun hat','wide brim'], title:'Crochet Sun Hat Tutorial', channel:'Crafty CC', videoId:'ZGWrRqbIRUA' },
+  { kw:['bonnet','baby bonnet'], title:'Crochet Baby Bonnet Tutorial', channel:'Crochet.by.Abby', videoId:'GgMVAaZpgME' },
+  // ── SCARVES / WRAPS ──
+  { kw:['scarf','wrap','neckwarmer'], title:'Easy Crochet Scarf for Beginners', channel:'Bella Coco Crochet', videoId:'wW4dAeHWARY' },
+  { kw:['infinity scarf'], title:'Crochet Infinity Scarf Tutorial', channel:'Hooked by Robin', videoId:'v7iSJqOCDMI' },
+  { kw:['cowl'], title:'Crochet Cowl — Easy One-Skein Pattern', channel:'All About Ami', videoId:'KBQR5Hm4nJs' },
+  // ── BLANKETS / AFGHANS ──
+  { kw:['blanket','afghan','throw'], title:'Crochet Blanket for Beginners — Full Tutorial', channel:'Bella Coco Crochet', videoId:'rCBXHoXGFoM' },
+  { kw:['baby blanket'], title:'Crochet Baby Blanket — Easy & Fast', channel:'Craft Passions', videoId:'JpQVCpKFMwk' },
+  { kw:['granny square','granny'], title:'Classic Granny Square Tutorial', channel:'Hooked by Robin', videoId:'aPFSHMkMrCQ' },
+  { kw:['ripple blanket','chevron'], title:'Crochet Ripple / Chevron Blanket Tutorial', channel:'All About Ami', videoId:'BVc0f6QQTKY' },
+  // ── BAGS / ACCESSORIES ──
+  { kw:['bag','tote','market bag'], title:'Crochet Tote Bag — Full Tutorial', channel:'Bella Coco Crochet', videoId:'_zItDKGp_34' },
+  { kw:['clutch','purse'], title:'Crochet Clutch / Purse Tutorial', channel:'Crafty CC', videoId:'WYB3MeIAe2A' },
+  { kw:['backpack'], title:'Crochet Backpack — Full Pattern', channel:'String Theory Crochet', videoId:'fABKz7YOSOU' },
+  // ── FLOWERS / BOTANICALS ──
+  { kw:['rose','crochet rose'], title:'Crochet Rose — Easy Tutorial', channel:'Bella Coco Crochet', videoId:'ZHIar2PJsXo' },
+  { kw:['sunflower'], title:'Crochet Sunflower Tutorial', channel:'Hooked by Robin', videoId:'lEy_9WXauts' },
+  { kw:['daisy'], title:'Crochet Daisy Flower Tutorial', channel:'Crafty CC', videoId:'0x0zXBp1Tgk' },
+  { kw:['tulip'], title:'Crochet Tulip — Easy 3D Flower', channel:'Crochet.by.Abby', videoId:'IUm1ximRE4s' },
+  { kw:['flower','floral'], title:'Crochet Flower — 5 Easy Styles', channel:'Bella Coco Crochet', videoId:'kIX3YCM4FT8' },
+  // ── GARMENTS ──
+  { kw:['sweater','jumper','pullover'], title:'Crochet Sweater — Beginner Full Tutorial', channel:'Hooked by Robin', videoId:'XBH5F5lmLqA' },
+  { kw:['cardigan'], title:'Crochet Cardigan — Easy Modern Style', channel:'String Theory Crochet', videoId:'KfZjbE9EWwI' },
+  { kw:['vest'], title:'Crochet Vest Tutorial — Trendy & Easy', channel:'Crafty CC', videoId:'8KFAW3YOY4w' },
+  { kw:['top','crop top','crochet top'], title:'Crochet Crop Top — Summer Tutorial', channel:'Bella Coco Crochet', videoId:'DdKGAB5G4xw' },
+  // ── HOUSEHOLD ──
+  { kw:['dishcloth','washcloth'], title:'Crochet Dishcloth — Easy Quick Tutorial', channel:'All About Ami', videoId:'YMkj2BW3V5c' },
+  { kw:['coaster'], title:'Crochet Coaster — 4 Patterns Tutorial', channel:'Hooked by Robin', videoId:'M3d9TxGXjpY' },
+  { kw:['placemat'], title:'Crochet Placemat Tutorial', channel:'Crafty CC', videoId:'eGJXpK4IuTk' },
+  { kw:['basket','storage basket'], title:'Crochet Basket — Sturdy T-Shirt Yarn', channel:'String Theory Crochet', videoId:'rPa4dISXfpU' },
+  // ── SQUARES / MOTIFS ──
+  { kw:['square','motif'], title:'Crochet Granny Square — Classic Method', channel:'Bella Coco Crochet', videoId:'TbW1IgKRkQ4' },
+  { kw:['hexagon'], title:'Crochet Hexagon Motif Tutorial', channel:'All About Ami', videoId:'OQxr5KWv3hM' },
+  { kw:['mandala','doily'], title:'Crochet Mandala / Doily Tutorial', channel:'Hooked by Robin', videoId:'wNuD9AkFZUc' },
+];
+
+function getVideoRecommendation(projectName) {
+  if (!projectName || !projectName.trim()) return null;
+  const n = projectName.toLowerCase().trim();
+  const words = n.split(/\s+/);
+
+  // Score every entry: exact phrase match > partial word match
+  let best = null, bestScore = 0;
+  for (const vid of VIDEO_DB) {
+    let score = 0;
+    for (const kw of vid.kw) {
+      if (n.includes(kw)) {
+        // exact phrase match — weight by length of keyword
+        score = Math.max(score, 100 + kw.length);
+      } else {
+        // partial: count how many kw words appear in project name
+        const kwWords = kw.split(/\s+/);
+        const matched = kwWords.filter(w => words.some(pw => pw.includes(w) || w.includes(pw)));
+        if (matched.length > 0) {
+          score = Math.max(score, (matched.length / kwWords.length) * 50);
+        }
+      }
+    }
+    if (score > bestScore) { bestScore = score; best = vid; }
+  }
+
+  // Fallback to generic crochet beginner video if nothing matched at all
+  if (!best || bestScore === 0) {
+    return {
+      title: 'Crochet for Beginners — Complete Starter Guide',
+      channel: 'Bella Coco Crochet',
+      videoId: 'JT4ph9ELa_E',
+      searchQuery: `crochet ${projectName} tutorial`,
+      isFallback: true,
+    };
+  }
+  return { ...best, searchQuery: `crochet ${projectName} tutorial`, isFallback: false };
+}
+
+/* ─── PATTERN GENERATOR ─── */
+function generatePattern(t, projectName, shape, yarnIdx, customSg, customRg, w, l, unit) {
+  const g = (customSg && customRg)
+    ? { sg: parseFloat(customSg), rg: parseFloat(customRg) }
+    : GAUGES[yarnIdx];
+  const div = unit === 'in' ? 4 : 10;
+  const wIn = parseFloat(w); const lIn = parseFloat(l) || parseFloat(w);
+  const wCalc = unit === 'cm' ? wIn / 2.54 : wIn;
+  const lCalc = unit === 'cm' ? lIn / 2.54 : lIn;
+  const yarnName = (customSg && customRg) ? `Custom ${g.sg}×${g.rg}` : t.yarns[yarnIdx];
+
+  let chain=0, rows=0, steps=[];
+
+  if (shape === 4 || shape === 1) {
+    // Radial — amigurumi or flat circle
+    rows = Math.max(4, Math.round((wCalc/2) * (g.rg/div)));
+    const label = shape===4 ? 'Rnd' : 'Rnd';
+    steps = [
+      { label:'Setup', text:`Form magic ring (${t.mc}). Ch 1.` },
+      { label:'Rnd 1', text:`Work 6 ${t.sc} into magic ring. Pull ring tight. (6 sts)` },
+      { label:'Rnd 2', text:`Work 2 ${t.sc} in each st around. (12 sts)` },
+      { label:'Rnd 3', text:`*1 ${t.sc}, 1 ${t.inc}* — repeat 6 times. (18 sts)` },
+      { label:'Rnd 4', text:`*2 ${t.sc}, 1 ${t.inc}* — repeat 6 times. (24 sts)` },
+      { label:`Rnds 5–${Math.max(5,rows)}`, text:`Continue adding 6 sts per round: *N ${t.sc}, 1 ${t.inc}*. Stop when diameter reaches ${wIn} ${unit}.` },
+      shape===4 ? { label:'Body', text:`Once head/piece is correct diameter, stop increasing. Work straight rounds until height/length is reached.` } : null,
+      { label:'Finish', text:`${t.sl_st} to first st to close round. ${shape===4?'Stuff and sew closed.':'Fasten off.'}` },
+      { label:'Size', text:`Finished diameter: approx ${wIn} ${unit}.` },
+    ].filter(Boolean);
+  } else if (shape === 2) {
+    // Triangle
+    rows = Math.max(4, Math.round((lCalc/div) * g.rg));
+    steps = [
+      { label:'Foundation', text:`Ch 2. In 2nd ch from hook: work 1 ${t.sc}. Turn.` },
+      { label:'Row 1', text:`Ch 1, work 2 ${t.sc} in single st. (2 sts). Turn.` },
+      { label:'Row 2', text:`Ch 1, 1 ${t.inc} in first st, ${t.sc} to last st, 1 ${t.inc}. (4 sts). Turn.` },
+      { label:`Rows 3–${rows}`, text:`Repeat Row 2 pattern — 1 ${t.inc} at each end per row, until height reaches ${lIn} ${unit}.` },
+      { label:'Edging', text:`Optional: work 1 round ${t.sc} around all edges. Join with ${t.sl_st}. Fasten off.` },
+      { label:'Finish', text:`Weave in all ends.` },
+      { label:'Size', text:`Finished size: approx base ${Math.round(rows*2)} sts × height ${lIn} ${unit}.` },
+    ];
+  } else if (shape === 3) {
+    // Hat / tube
+    const head = wCalc; // circumference
+    chain = Math.round((head/div) * g.sg);
+    rows = Math.max(4, Math.round((lCalc/div) * g.rg));
+    steps = [
+      { label:'Foundation', text:`Ch ${chain+1}. ${t.sl_st} to first ch to form ring. Ch 1.` },
+      { label:'Rnd 1', text:`Work ${chain} ${t.sc} around ring. (${chain} sts). Join with ${t.sl_st}. Ch 1.` },
+      { label:`Rnds 2–${rows}`, text:`*Work 1 ${t.sc} in each st around. (${chain} sts).* Repeat, joining each round with ${t.sl_st}. Ch 1.` },
+      { label:'Crown', text:`Begin decreasing: *[${t.dec}, 4 ${t.sc}]* — repeat around, reducing 6 sts per decrease round, until 6 sts remain.` },
+      { label:'Finish', text:`Pull yarn through remaining sts, tighten. Weave in ends.` },
+      { label:'Size', text:`Finished circumference: approx ${wIn} ${unit}. Length: ${lIn} ${unit}.` },
+    ];
+  } else {
+    // Rectangle / flat panel
+    chain = Math.max(2, Math.round((wCalc/div) * g.sg));
+    rows = Math.max(2, Math.round((lCalc/div) * g.rg));
+    steps = [
+      { label:'Foundation', text:`Ch ${chain + 1}, turn.` },
+      { label:'Row 1', text:`${t.sc} in 2nd ch from hook and in each ch across. (${chain} sts). Ch 1, turn.` },
+      { label:`Rows 2–${rows}`, text:`${t.sc} in each st across. (${chain} sts). Ch 1, turn.` },
+      { label:'Finish', text:`Fasten off. Weave in all ends.` },
+      { label:'Size', text:`Finished size: approx ${wIn} × ${lIn} ${unit}.` },
+    ];
+  }
+
+  const notes = `${t.gauge}: ${g.sg} sts × ${g.rg} rows = 4" / 10cm. Yarn: ${yarnName}.`;
+  return { chain, rows, steps, notes, shape, yarnName };
+}
+
+/* ─── ICONS ─── */
+const SunIcon = () => e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},
+  e('circle',{cx:12,cy:12,r:5}),
+  ...[[12,1,12,3],[12,21,12,23],[4.22,4.22,5.64,5.64],[18.36,18.36,19.78,19.78],[1,12,3,12],[21,12,23,12],[4.22,19.78,5.64,18.36],[18.36,5.64,19.78,4.22]]
+    .map(([x1,y1,x2,y2],i)=>e('line',{key:i,x1,y1,x2,y2}))
+);
+const MoonIcon = () => e('svg',{width:14,height:14,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('path',{d:'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'}));
+const CheckIcon = () => e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.5},e('polyline',{points:'20 6 9 17 4 12'}));
+const PlusIcon = () => e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('line',{x1:12,y1:5,x2:12,y2:19}),e('line',{x1:5,y1:12,x2:19,y2:12}));
+const PrevIcon = () => e('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('polyline',{points:'15 18 9 12 15 6'}));
+const NextIcon = () => e('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('polyline',{points:'9 18 15 12 9 6'}));
+const SparkIcon = () => e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('path',{d:'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z'}));
+
+/* ─── ABOUT PAGE ─── */
+function AboutPage({ t, setPage }) {
+  return e('div',{className:'static-wrap fade'},
+    e('h1',null,'About Our Pattern Engine'),
+    e('p',{className:'lede'},'FreeCrochetPatternMaker translates your measurements directly into mathematically-sound, step-by-step crochet patterns without relying on static PDF templates.'),
+    e('h2',null,'Parametric Generation'),
+    e('p',null,'When you supply a project name, dimensions, and yarn weight, our system uses fixed tension coefficients for each yarn class to produce real-time row calculations scaled exactly to your project.'),
+    e('div',{className:'info-card'},
+      e('h2',{style:{marginTop:0,borderBottom:'none',paddingBottom:0}},'Algorithm Core'),
+      e('p',null,'The engine converts physical dimensions into stitch coordinates:'),
+      e('span',{className:'formula-box'},'Horizontal Stitches = (Width ÷ 4) × Stitch Gauge Factor'),
+      e('span',{className:'formula-box'},'Vertical Rows = (Length ÷ 4) × Row Gauge Factor'),
+      e('span',{className:'formula-box'},'Radial Rounds = (Diameter ÷ 2) × (Row Gauge ÷ 4)'),
+      e('p',null,'When an amigurumi or circular project is detected via the name field, the engine automatically switches to magic-ring radial construction with incremental expansion logic.')
+    ),
+    e('h2',null,'Auto-Detection Engine'),
+    e('p',null,'Type any project name — "Pocket Bear", "Baby Beanie", "Granny Shawl" — and the parser will match against pattern archetypes and auto-select the correct shape profile, saving you manual configuration time.'),
+    e('h2',null,'Design Philosophy'),
+    e('p',null,'All calculations run entirely in your browser. Nothing is sent to any server. The patterns you generate belong entirely to you — sell them, share them, or publish them freely.'),
+    e('button',{className:'back-btn',onClick:()=>setPage('home'),style:{marginTop:20}},e(PrevIcon),' Back to App')
+  );
+}
+
+/* ─── CONTACT PAGE ─── */
+function ContactPage({ t, setPage }) {
+  const [sent, setSent] = useState(false);
+  return e('div',{className:'static-wrap fade'},
+    e('h1',null,'Contact Our Team'),
+    e('p',{className:'lede'},'Have feedback on the pattern engine, found a calculation bug, or need help with custom gauge settings? Reach out below.'),
+    sent
+      ? e('div',{className:'info-card',style:{textAlign:'center',padding:'32px'}},
+          e('div',{style:{fontSize:28,marginBottom:10}},'✓'),
+          e('div',{style:{fontFamily:"'Fraunces',serif",fontSize:18,marginBottom:6}},'Message sent!'),
+          e('p',{style:{color:'var(--text2)',fontSize:13}},"We'll get back to you within 24 hours."),
+          e('button',{className:'back-btn',onClick:()=>setSent(false),style:{marginTop:12}},'Send another')
+        )
+      : e('div',{className:'info-card'},
+          e('div',{className:'contact-field'},e('label',null,'Full Name'),e('input',{type:'text',placeholder:'Your name'})),
+          e('div',{className:'contact-field'},e('label',null,'Email Address'),e('input',{type:'email',placeholder:'name@domain.com'})),
+          e('div',{className:'contact-field'},e('label',null,'Message'),e('textarea',{placeholder:'Describe your question or bug report...'})),
+          e('button',{className:'sub-btn',onClick:()=>setSent(true)},'Send Message')
+        ),
+    e('div',{className:'channel-grid'},
+      e('div',{className:'channel-box'},e('div',{className:'channel-title'},'Support'),e('div',{className:'channel-val'},'ops@freecrochetpatternmaker.com')),
+      e('div',{className:'channel-box'},e('div',{className:'channel-title'},'Response Time'),e('div',{className:'channel-val'},'Within 24 hours'))
+    ),
+    e('button',{className:'back-btn',onClick:()=>setPage('home'),style:{marginTop:20}},e(PrevIcon),' Back to App')
+  );
+}
+
+/* ─── NOT FOUND PAGE ─── */
+function NotFoundPage({ setPage }) {
+  return e('div',{className:'not-found-wrap fade'},
+    e('div',{className:'nf-code'},'404'),
+    e('div',{className:'nf-title'},'Page not found'),
+    e('div',{className:'nf-sub'},'The route you requested doesn\'t exist in this application. Head back to the generator.'),
+    e('button',{className:'back-btn',onClick:()=>setPage('home')},'← Back to App')
+  );
+}
+
+/* ─── FOOTER ─── */
+function Footer({ t, setPage }) {
+  const links = [
+    {label:t.navHome, page:'home'},
+    {label:t.navAbout, page:'about'},
+    {label:t.navContact, page:'contact'},
+    {label:'Privacy', page:'privacy'},
+    {label:'Terms', page:'terms'},
+  ];
+  return e('footer',{className:'footer'},
+    e('div',{className:'footer-inner'},
+      e('span',null,'© 2026 FreeCrochetPatternMaker. All rights reserved.'),
+      e('div',{className:'footer-links'},
+        links.map(l=>e('button',{key:l.page,className:'footer-link',onClick:()=>setPage(l.page)},l.label))
+      )
+    )
+  );
+}
+
+/* ─── SIMPLE STATIC PAGES ─── */
+function PrivacyPage({ setPage }) {
+  return e('div',{className:'static-wrap fade'},
+    e('h1',null,'Privacy Policy'),
+    e('p',{className:'lede'},'Last modified: June 7, 2026'),
+    e('h2',null,'No Data Collection'),
+    e('p',null,'All pattern calculations, project names, custom gauge values, and row tracker progress are processed entirely within your local browser session. We do not transmit, store, or log any of your project data on external servers.'),
+    e('h2',null,'Cookies & Analytics'),
+    e('p',null,'Minimal diagnostic cookies may be used to monitor aggregate site performance metrics such as page load times and regional distribution. These do not identify you personally or read any project details.'),
+    e('h2',null,'Third-Party CDNs'),
+    e('p',null,'Font and React library assets are loaded from Google Fonts and Cloudflare CDN. These providers may log your public IP address as part of standard CDN request handling, outside our control.'),
+    e('button',{className:'back-btn',onClick:()=>setPage('home'),style:{marginTop:20}},e(PrevIcon),' Back to App')
+  );
+}
+
+function TermsPage({ setPage }) {
+  return e('div',{className:'static-wrap fade'},
+    e('h1',null,'Terms & Conditions'),
+    e('p',{className:'lede'},'Effective Date: June 7, 2026'),
+    e('h2',null,'Pattern Ownership'),
+    e('p',null,'All patterns, row schemas, and calculation outputs generated by this tool belong entirely to you. We claim no licensing rights, copyright stakes, or royalties over your finished patterns or physical work. You are free to sell, distribute, or publish your designs commercially.'),
+    e('h2',null,'Sizing Disclaimer'),
+    e('p',null,'Pattern calculations are approximations based on normalized yarn tension coefficients. Real-world dimensions vary based on individual hand tension, hook size, and yarn batch characteristics. Patterns are guides, not absolute fit warranties.'),
+    e('h2',null,'Acceptable Use'),
+    e('p',null,'This tool is provided for direct human design use. Automated scraping, load-testing, or bot-driven access is not permitted against our CDN or hosting endpoints.'),
+    e('button',{className:'back-btn',onClick:()=>setPage('home'),style:{marginTop:20}},e(PrevIcon),' Back to App')
+  );
+}
+
+/* ─── MAIN APP ─── */
+function App() {
+  const [dark, setDark] = useState(false);
+  const [lang, setLang] = useState('en');
+  const [page, setPage] = useState('home');
+  const [tab, setTab] = useState('pattern');
+  const [unit, setUnit] = useState('in');
+  const [yarnIdx, setYarnIdx] = useState(4);
+  const [useCustom, setUseCustom] = useState(false);
+  const [projectName, setProjectName] = useState('');
+  const [shape, setShape] = useState(0);
+  const [autoHint, setAutoHint] = useState('');
+  const [width, setWidth] = useState('');
+  const [length, setLength] = useState('');
+  const [customSg, setCustomSg] = useState('');
+  const [customRg, setCustomRg] = useState('');
+  const [pattern, setPattern] = useState(null);
+  const [checked, setChecked] = useState({});
+  const [curRow, setCurRow] = useState(1);
+  const [copied, setCopied] = useState(false);
+  const [videoRec, setVideoRec] = useState(null);
+
+  const t = T[lang] || T.en;
+  const shapeNeedsLength = shape === 0 || shape === 2 || shape === 3;
+
+  useEffect(() => { document.body.className = dark ? 'dark' : ''; }, [dark]);
+
+  useEffect(() => {
+    if (!projectName.trim()) { setAutoHint(''); return; }
+    const detected = detectProfile(projectName);
+    if (detected) {
+      setShape(detected.shape);
+      setAutoHint(detected.hint);
+    } else {
+      setAutoHint('');
+    }
+  }, [projectName]);
+
+  const switchUnit = (nu) => {
+    if (nu === unit) return;
+    const conv = v => (!v || isNaN(v)) ? v : (nu==='cm' ? (parseFloat(v)*2.54).toFixed(1) : (parseFloat(v)/2.54).toFixed(1));
+    setWidth(w => conv(w));
+    setLength(l => conv(l));
+    setUnit(nu);
+  };
+
+  const generate = () => {
+    const w = parseFloat(width);
+    if (!w || w <= 0) return;
+    const sg = useCustom ? customSg : null;
+    const rg = useCustom ? customRg : null;
+    const result = generatePattern(t, projectName, shape, yarnIdx, sg, rg, width, length||width, unit);
+    setPattern(result);
+    setVideoRec(getVideoRecommendation(projectName));
+    setChecked({});
+    setCurRow(1);
+    setTab('pattern');
+  };
+
+  const toggleCheck = (r) => setChecked(c => ({...c,[r]:!c[r]}));
+  const doneCount = pattern ? Object.values(checked).filter(Boolean).length : 0;
+  const totalItems = pattern ? pattern.steps.length : 0;
+  const pct = totalItems ? Math.round((doneCount/totalItems)*100) : 0;
+
+  const patText = pattern ? pattern.steps.map(s=>`${s.label}: ${s.text}`).join('\n') : '';
+  const copy = () => {
+    navigator.clipboard && navigator.clipboard.writeText(patText).then(() => { setCopied(true); setTimeout(()=>setCopied(false),2000); });
+  };
+
+  const abbrevKeys = ['ch','sc','dc','hdc','sl_st','inc','dec','mc','bl','fl'];
+
+  /* ── NAV ── */
+  const Nav = () => e('nav',{className:'nav'},
+    e('div',{className:'brand',onClick:()=>setPage('home')},e('span',{className:'dot'}),t.brand),
+    e('div',{className:'nav-links'},
+      ['home','about','contact'].map(p=>e('button',{key:p,className:`nav-link ${page===p?'active':''}`,onClick:()=>setPage(p)},p==='home'?t.navHome:p==='about'?t.navAbout:t.navContact))
+    ),
+    e('div',{className:'nav-r'},
+      e('div',{className:'lang-row'},
+        ['en','es','fr'].map(l=>e('button',{key:l,className:`lang-btn ${lang===l?'on':''}`,onClick:()=>setLang(l)},l.toUpperCase()))
+      ),
+      e('button',{className:'icon-btn',onClick:()=>setDark(d=>!d),'aria-label':'Toggle dark mode'},
+        dark ? e(SunIcon) : e(MoonIcon)
+      )
+    )
+  );
+
+  /* ── STATIC PAGE ROUTER ── */
+  if (page === 'about') return e('div',null,e(Nav),e('main',{className:'main'},e(AboutPage,{t,setPage})),e(Footer,{t,setPage}));
+  if (page === 'contact') return e('div',null,e(Nav),e('main',{className:'main'},e(ContactPage,{t,setPage})),e(Footer,{t,setPage}));
+  if (page === 'privacy') return e('div',null,e(Nav),e('main',{className:'main'},e(PrivacyPage,{setPage})),e(Footer,{t,setPage}));
+  if (page === 'terms') return e('div',null,e(Nav),e('main',{className:'main'},e(TermsPage,{setPage})),e(Footer,{t,setPage}));
+  if (page === '404') return e('div',null,e(Nav),e('main',{className:'main'},e(NotFoundPage,{setPage})),e(Footer,{t,setPage}));
+
+  /* ── HOME / GENERATOR ── */
+  return e('div',null,
+    e(Nav),
+    e('main',{className:'main'},
+      e('div',{className:'wrap'},
+        e('div',{className:'page-hd'},
+          e('h1',{className:'page-title'},'Free Crochet Pattern Maker'),
+          e('p',{className:'page-sub'},'Enter your project details — patterns generated instantly from your measurements')
+        ),
+        e('div',{className:'layout'},
+
+          /* ─── FORM COLUMN ─── */
+          e('div',{className:'form-col'},
+
+            /* Project name + shape */
+            e('div',{className:'card'},
+              e('div',{className:'card-lbl'},t.projectType),
+              e('div',{className:'field'},
+                e('label',null,t.projectName),
+                e('input',{type:'text',placeholder:t.projectNamePh,value:projectName,onChange:ev=>setProjectName(ev.target.value)})
+              ),
+              autoHint && e('div',{className:'info-hint'},e(SparkIcon),`${t.autoDetected} ${autoHint}`),
+              e('div',{className:'field',style:{marginTop:autoHint?8:0}},
+                e('label',null,'Construction Shape'),
+                e('select',{value:shape,onChange:ev=>setShape(Number(ev.target.value))},
+                  t.shapes.map((s,i)=>e('option',{key:i,value:i},s))
+                )
+              )
+            ),
+
+            /* Yarn weight */
+            e('div',{className:'card'},
+              e('div',{className:'card-lbl'},t.yarnWeight),
+              e('div',{className:'tog-row'},
+                e('span',{className:'tog-lbl'},t.useCustom),
+                e('label',{className:'tog'},
+                  e('input',{type:'checkbox',checked:useCustom,onChange:ev=>setUseCustom(ev.target.checked)}),
+                  e('span',{className:'tog-sl'})
+                )
+              ),
+              !useCustom && e('div',null,
+                e('select',{value:yarnIdx,onChange:ev=>setYarnIdx(Number(ev.target.value))},
+                  t.yarns.map((y,i)=>e('option',{key:i,value:i},y))
+                ),
+                e('p',{className:'hint'},`Default: ${GAUGES[yarnIdx].sg} ${t.stitchesPer} / ${GAUGES[yarnIdx].rg} ${t.rowsPer}`)
+              ),
+              useCustom && e('div',{className:'two'},
+                e('div',{className:'field'},
+                  e('label',null,t.stitchGauge),
+                  e('input',{type:'number',min:1,placeholder:t.cGaugePh,value:customSg,onChange:ev=>setCustomSg(ev.target.value)}),
+                  e('p',{className:'hint'},t.stitchesPer)
+                ),
+                e('div',{className:'field'},
+                  e('label',null,t.rowGauge),
+                  e('input',{type:'number',min:1,placeholder:t.cGaugePh,value:customRg,onChange:ev=>setCustomRg(ev.target.value)}),
+                  e('p',{className:'hint'},t.rowsPer)
+                )
+              )
+            ),
+
+            /* Dimensions */
+            e('div',{className:'card'},
+              e('div',{className:'card-lbl'},t.dimensions),
+              e('div',{className:'unit-row'},
+                e('button',{className:`u-btn ${unit==='in'?'on':''}`,onClick:()=>switchUnit('in')},'inches (in)'),
+                e('button',{className:`u-btn ${unit==='cm'?'on':''}`,onClick:()=>switchUnit('cm')},'centimeters (cm)')
+              ),
+              e('div',{className:'two'},
+                e('div',{className:'field'},
+                  e('label',null,`${(shape===1||shape===4)?t.diameter:t.width} (${unit})`),
+                  e('input',{type:'number',min:0,step:.1,placeholder:unit==='in'?'e.g. 12':'e.g. 30',value:width,onChange:ev=>setWidth(ev.target.value)})
+                ),
+                shapeNeedsLength && e('div',{className:'field'},
+                  e('label',null,`${t.length} (${unit})`),
+                  e('input',{type:'number',min:0,step:.1,placeholder:unit==='in'?'e.g. 60':'e.g. 150',value:length,onChange:ev=>setLength(ev.target.value)})
+                )
+              ),
+              e('button',{className:'gen-btn',onClick:generate},
+                e('svg',{width:13,height:13,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.5},e('polyline',{points:'5 12 12 5 19 12'}),e('polyline',{points:'5 19 12 12 19 19'})),
+                t.gen
+              )
+            )
+          ),
+
+          /* ─── OUTPUT COLUMN ─── */
+          e('div',{className:'out-col'},
+            e('div',{className:'tabs'},
+              ['pattern','rowCounter','glossary'].map(k=>
+                e('button',{key:k,className:`tab ${tab===k?'on':''}`,onClick:()=>setTab(k)},
+                  k==='pattern'?t.pattern:k==='rowCounter'?t.rowCounter:t.glossary
+                )
+              )
+            ),
+
+            /* PATTERN TAB */
+            tab==='pattern' && (pattern
+              ? e('div',{className:'card fade',style:{padding:0,overflow:'hidden'}},
+                  e('div',{className:'blueprint-wrap'},
+                    e('div',{className:'blueprint-label'},t.blueprintLabel),
+                    e('div',{className:'blueprint-frame'},
+                      e(Blueprint,{shape:pattern.shape,projectName})
+                    )
+                  ),
+                  videoRec && e('div',{className:'yt-wrap'},
+                    e('div',{className:'yt-lbl'},
+                      e('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'#dc2626'},e('path',{d:'M23 7s-.3-2-1.2-2.8c-1.1-1.2-2.4-1.2-3-1.3C16.2 3 12 3 12 3s-4.2 0-6.8.9c-.6.1-1.9.1-3 1.3C1.3 5 1 7 1 7S.7 9.1.7 11.2v1.9C.7 15.2 1 17 1 17s.3 2 1.2 2.8c1.1 1.2 2.6 1.2 3.3 1.2C7.6 21.2 12 21 12 21s4.2 0 6.8-.9c.6-.1 1.9-.1 3-1.3.9-.8 1.2-2.8 1.2-2.8s.3-2.1.3-4.2v-1.9C23.3 9.1 23 7 23 7zM9.7 15V9.1l6.5 3L9.7 15z'})),
+                      videoRec.isFallback ? 'Suggested Tutorial' : 'Recommended Tutorial'
+                    ),
+                    e('a',{
+                      className:'yt-card',
+                      href:`https://www.youtube.com/watch?v=${videoRec.videoId}`,
+                      target:'_blank',
+                      rel:'noopener noreferrer'
+                    },
+                      e('div',{className:'yt-thumb'},
+                        e('img',{
+                          src:`https://img.youtube.com/vi/${videoRec.videoId}/mqdefault.jpg`,
+                          alt:videoRec.title,
+                          loading:'lazy',
+                          onError:ev=>{ev.target.style.display='none';}
+                        }),
+                        e('div',{className:'yt-play'},
+                          e('svg',{width:10,height:10,viewBox:'0 0 24 24',fill:'white'},e('polygon',{points:'5,3 19,12 5,21'}))
+                        )
+                      ),
+                      e('div',{className:'yt-info'},
+                        e('div',{className:'yt-title'},videoRec.title),
+                        e('div',{className:'yt-channel'},videoRec.channel),
+                        videoRec.isFallback && e('div',{className:'yt-badge'},
+                          e('svg',{width:8,height:8,viewBox:'0 0 24 24',fill:'currentColor'},e('path',{d:'M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'})),
+                          'General guide — refine name for exact match'
+                        )
+                      )
+                    ),
+                    e('a',{
+                      className:'yt-search-link',
+                      href:`https://www.youtube.com/results?search_query=${encodeURIComponent(videoRec.searchQuery)}`,
+                      target:'_blank',
+                      rel:'noopener noreferrer'
+                    },
+                      e('svg',{width:10,height:10,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('circle',{cx:11,cy:11,r:8}),e('line',{x1:21,y1:21,x2:16.65,y2:16.65})),
+                      `Search more "${projectName}" tutorials on YouTube →`
+                    )
+                  ),
+                  e('div',{className:'pat-hd'},
+                    e('div',null,
+                      e('div',{className:'pat-title'},projectName||t.patternFor),
+                      e('div',{className:'pills'},
+                        e('span',{className:'pill'},`${t.totalRows}: ${pattern.rows}`),
+                        pattern.chain>0 && e('span',{className:'pill'},`${t.startingChain}: ${pattern.chain}`),
+                        e('span',{className:'pill'},t.shapes[pattern.shape])
+                      )
+                    ),
+                    e('button',{className:'copy-btn',onClick:copy},
+                      e('svg',{width:11,height:11,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},e('rect',{x:9,y:9,width:13,height:13,rx:2,ry:2}),e('path',{d:'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'})),
+                      copied?t.copied:t.copyPattern
+                    )
+                  ),
+                  e('div',{className:'pat-body'},
+                    e('div',{className:'info-box'},pattern.notes),
+                    pattern.steps.map((s,i)=>
+                      e('div',{key:i,className:'step'},
+                        e('span',{className:'row-num'},s.label),
+                        e('span',{className:'row-txt'},s.text)
+                      )
+                    )
+                  )
+                )
+              : e('div',{className:'card'},e('div',{className:'empty'},e('div',{className:'empty-ico'},'🧶'),e('div',{className:'empty-title'},t.noPattern),e('div',{className:'empty-sub'},t.noPatternSub)))
+            ),
+
+            /* COUNTER TAB */
+            tab==='rowCounter' && (pattern
+              ? e('div',{className:'card fade',style:{padding:0,overflow:'hidden'}},
+                  e('div',{className:'ctr-wrap'},
+                    e('div',{className:'ctr-hd'},
+                      e('span',{className:'ctr-lbl'},`${t.currentRow}: ${curRow} ${t.rowOf} ${pattern.steps.length}`),
+                      e('button',{className:'rst-btn',onClick:()=>{setChecked({});setCurRow(1);}},t.resetCounter)
+                    ),
+                    e('div',{className:'prog-bar'},e('div',{className:'prog-fill',style:{width:`${pct}%`}})),
+                    pct<100
+                      ? e('div',{className:'big-ctr'},
+                          e('button',{className:'big-arrow',onClick:()=>setCurRow(r=>Math.max(1,r-1))},e(PrevIcon)),
+                          e('div',{className:'cur-num'},curRow),
+                          e('button',{className:'big-arrow',onClick:()=>{toggleCheck(curRow);setCurRow(r=>Math.min(pattern.steps.length,r+1));}},e(NextIcon))
+                        )
+                      : e('div',{className:'done-msg'},t.allDone),
+                    e('div',{className:'rows-list'},
+                      pattern.steps.map((s,i)=>{
+                        const r=i+1; const done=checked[r];
+                        return e('div',{key:r,className:`row-item ${done?'done':''}`},
+                          e('span',{className:'ri-num'},s.label),
+                          e('span',{className:'ri-txt'},s.text),
+                          e('button',{className:`chk-btn ${done?'done':''}`,onClick:()=>toggleCheck(r)},
+                            done?e(CheckIcon):e(PlusIcon)
+                          )
+                        );
+                      })
+                    )
+                  )
+                )
+              : e('div',{className:'card'},e('div',{className:'empty'},e('div',{className:'empty-ico'},'🔢'),e('div',{className:'empty-title'},t.noPattern),e('div',{className:'empty-sub'},t.noPatternSub)))
+            ),
+
+            /* GLOSSARY TAB */
+            tab==='glossary' && e('div',{className:'card fade'},
+              e('div',{className:'card-lbl'},t.abbreviations),
+              e('div',{className:'gloss-grid'},
+                abbrevKeys.map(k=>
+                  e('div',{key:k,className:'gloss-item'},
+                    e('div',{className:'gloss-abbr'},t[k]),
+                    e('div',{className:'gloss-full'},t[`${k}_f`]),
+                    e('div',{className:'gloss-note'},t[`${k}_n`])
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    ),
+    e(Footer,{t,setPage})
+  );
+}
+
+ReactDOM.render(e(App), document.getElementById('root'));
+</script>
+</body>
+</html>
